@@ -95,6 +95,7 @@ if $BUILD_CMD; then
     echo 'export HUNTERIO_API_KEY="your_hunterio_api_key_here"'
     echo 'export PDCP_API_KEY="your_pdcp_api_key_here"'
     echo 'export WPSCAN_API_KEY="your_wpscan_api_key_here"'
+    echo 'export SECURITYTRAILS_API_KEY="your_securitytrails_api_key_here"'
     echo 'export SCOPEFINDER_PATH="'$(pwd)'"'
     echo ""
     echo "2. Add these convenience functions to your shell configuration:"
@@ -111,6 +112,7 @@ if $BUILD_CMD; then
     echo '    -e URLSCAN_API_KEY="${URLSCAN_API_KEY}" \'
     echo '    -e VIRUSTOTAL_API_KEY="${VIRUSTOTAL_API_KEY}" \'
     echo '    -e PDCP_API_KEY="${PDCP_API_KEY}" \'
+    echo '    -e SECURITYTRAILS_API_KEY="${SECURITYTRAILS_API_KEY}" \'
     echo '    -v "${SCOPEFINDER_PATH}/.config:/root/.config" \'
     echo '    -v "$(pwd):/output" \'
     echo '    -w /output \'
@@ -136,6 +138,7 @@ if $BUILD_CMD; then
     echo '    -e URLSCAN_API_KEY="${URLSCAN_API_KEY}" \'
     echo '    -e VIRUSTOTAL_API_KEY="${VIRUSTOTAL_API_KEY}" \'
     echo '    -e PDCP_API_KEY="${PDCP_API_KEY}" \'
+    echo '    -e SECURITYTRAILS_API_KEY="${SECURITYTRAILS_API_KEY}" \'
     echo '    -v "${SCOPEFINDER_PATH}/ScopeFinder.sh:/opt/ScopeFinder.sh" \'
     echo '    -v "${SCOPEFINDER_PATH}/lib:/opt/lib" \'
     echo '    -v "${SCOPEFINDER_PATH}/modules:/opt/modules" \'

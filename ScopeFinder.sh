@@ -179,6 +179,7 @@ validate_environment() {
         "URLSCAN_API_KEY"
         "VIRUSTOTAL_API_KEY"
         "WPSCAN_API_KEY"
+        "SECURITYTRAILS_API_KEY"
     )
 
     local missing_vars=()

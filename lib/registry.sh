@@ -16,6 +16,9 @@ declare -a MODULES_ORDER=(
     "waymore_archive_recon" # URL collection from web archives (waymore)
     "smap_port_scan"            # Port scanning on subdomains
     "httpx_subdomain_probe"        # Service probing with httpx
+    # After subdomain_enum/ip_discovery/smap/httpx: reads live hosts, known IPs
+    # and cdn_ips.txt. Outputs are review-only (no downstream consumers).
+    "securitytrails_recon" # SecurityTrails DNS history, WHOIS-associated domains, reverse IP
     "wordpress_scan"       # WordPress detection and scanning
     "katana_web_crawl"            # Web crawling with katana
     "xnLinkFinder_url_extract"          # URL extraction from downloaded content
@@ -56,6 +59,7 @@ declare -a APP_EXCLUDE_MODULES=(
     "credential_intel"       # email/leaked-cred OSINT (not app testing)
     "smap_port_scan"         # port scanning subdomains (network)
     "httpx_subdomain_probe"  # host liveness probing (network)
+    "securitytrails_recon"   # DNS history / reverse IP (infra OSINT)
     "cloud_recon"            # cloud infrastructure recon (infra)
     "asn_discovery"          # ASN range discovery (infra)
     "asn_port_scan"          # port scanning ASN ranges (infra)
@@ -70,6 +74,7 @@ declare -a APP_EXCLUDE_MODULES=(
 # itself) and HTTPX/WORDPRESS (also used by app-layer modules).
 declare -a APP_EXCLUDE_DIRS=(
     "SHODAN"              # shodan_search
+    "SECURITYTRAILS"      # securitytrails_recon
     "ASN"                 # asn_discovery / asn_port_scan / asn_recon
     "CLOUD"               # cloud_recon
     "CREDENTIALS"         # credential_intel
@@ -120,6 +125,7 @@ declare -a IP_EXCLUDE_MODULES=(
     "subdomain_takeover"
     "ip_discovery"           # domain -> IPs
     "credential_intel"       # domain-based OSINT
+    "securitytrails_recon"   # DNS history / associated domains by domain
     "waymore_archive_recon"  # archives are indexed by domain
     "cloud_recon"            # matches cloud SNI data on the domain name
     "asn_discovery"          # ASN lookup by organisation name
@@ -130,6 +136,7 @@ declare -a IP_EXCLUDE_MODULES=(
 # Directories only the IP_EXCLUDE_MODULES write to (not created in IP mode).
 declare -a IP_EXCLUDE_DIRS=(
     "SHODAN" "ASN" "CLOUD" "CREDENTIALS" "SUBDOMAIN_TAKEOVER" "RESOLVERS" "DORKS"
+    "SECURITYTRAILS"
 )
 
 is_ip_excluded_dir() {

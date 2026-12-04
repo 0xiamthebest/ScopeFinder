@@ -55,6 +55,7 @@ EXPORT_SCHEMA_VERSION=1
 #   colon_pair    "<identity>:<secret>"
 #   host_sources  "<host> <source,source,...>" (names found for an IP target)
 #   text          free-form text, one item per line
+#   tsv           tab-separated columns; first line is a "# col1<TAB>col2..." header
 #   dir           directory of files (lines = number of files)
 _EXPORT_ARTIFACTS='
 ip_names_confirmed|IP_LOOKUP|IP_CONFIRMED_NAMES|ip_target|host_sources|IP target: names that resolve to it now, with the sources that listed them
@@ -80,6 +81,9 @@ asn_ranges|ASN|ASN_RANGES|asn_discovery|cidr|IP ranges announced by the organiza
 asn_open_ports_gnmap|ASN_SMAP|=open_ports.gnmap|asn_port_scan|gnmap|Port scan of ASN ranges
 asn_web_servers|ASN|ASN_WEBSERVERS|asn_port_scan|ip_host|ASN hosts with 80/443 open
 cloud_sni_domains|CLOUD|CLOUD_SNI_DOMAINS|cloud_recon|text|Cloud SNI dataset hits for the domain
+st_dns_history|SECURITYTRAILS|ST_DNS_HISTORY|securitytrails_recon|tsv|SecurityTrails historical A/AAAA IPs (TSV, review-only candidates, never scanned)
+st_whois_associated|SECURITYTRAILS|ST_WHOIS_ASSOCIATED|securitytrails_recon|host|Domains sharing the WHOIS registrant email (SecurityTrails, review-only)
+st_reverse_ip_domains|SECURITYTRAILS|ST_REVERSE_IP_DOMAINS|securitytrails_recon|tsv|Domains hosted on the target current IPs (SecurityTrails reverse IP, TSV, review-only)
 emails|CREDENTIALS|EMAILS|credential_intel|email|Email addresses
 leaked_email_passwd|CREDENTIALS|LEAKED_EMAIL_PASSWD|credential_intel|colon_pair|Leaked email:password pairs
 leaked_username_passwd|CREDENTIALS|LEAKED_USERNAME_PASSWD|credential_intel|colon_pair|Leaked username:password pairs

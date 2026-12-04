@@ -45,6 +45,7 @@ export DEHASHED_EMAIL="your_dehashed_email"
 export HUNTERIO_API_KEY="your_hunterio_api_key"
 export PDCP_API_KEY="your_projectdiscovery_api_key"
 export WPSCAN_API_KEY="your_wpscan_api_key"
+export SECURITYTRAILS_API_KEY="your_securitytrails_api_key"
 export SCOPEFINDER_PATH="/path/to/scopefinder"
 ```
 
@@ -105,6 +106,7 @@ ScopeFinder() {
     -e URLSCAN_API_KEY \
     -e VIRUSTOTAL_API_KEY \
     -e PDCP_API_KEY \
+    -e SECURITYTRAILS_API_KEY \
     -v "${SCOPEFINDER_PATH}/ScopeFinder.sh:/opt/ScopeFinder.sh" \
     -v "${SCOPEFINDER_PATH}/lib:/opt/lib" \
     -v "${SCOPEFINDER_PATH}/modules:/opt/modules" \
@@ -139,6 +141,7 @@ sf-run() {
     -e URLSCAN_API_KEY \
     -e VIRUSTOTAL_API_KEY \
     -e PDCP_API_KEY \
+    -e SECURITYTRAILS_API_KEY \
     -v "${SCOPEFINDER_PATH}/.config:/root/.config" \
     -v "$(pwd):/output" \
     -w /output \
@@ -251,6 +254,48 @@ prompted (with the timeout); a non-interactive run applies
 org among the certificate matches (the likeliest true owner), not an
 alphabetical first.
 
+### SecurityTrails Recon
+
+With `SECURITYTRAILS_API_KEY` set, `securitytrails_recon` runs after host probing
+and pulls data that subfinder's SecurityTrails source does not (subfinder already
+covers subdomain listing). Without the key the module is skipped.
+
+- **DNS history** (A/AAAA) for the apex and the first live hosts:
+  `<domain>/securitytrails/dns_history_ips.tsv` with columns `ip`, `hostname`,
+  `first_seen`, `last_seen`, `organization`, `cdn` (`cdn_edge` = in
+  `scans/cdn_ips.txt`, `cdn_org` = org looks like a CDN/WAF, `-`) and `status`
+  (`current` = still resolves, `known` = seen by another module,
+  `historical-only`).
+- **WHOIS-associated domains** (same registrant email):
+  `<domain>/securitytrails/whois_associated_domains.txt`.
+- **Reverse IP** on the target's current IPv4s (apex first, then `ip_discovery`
+  output; CDN edges and reserved ranges skipped):
+  `<domain>/securitytrails/reverse_ip_domains.tsv` (`ip`, `domain`, `in_scope`).
+
+These files are **for manual scope review only**. Old IPs may now belong to
+someone else, and co-hosted or associated domains are not automatically in
+scope, so nothing here goes to the port-scan, httpx or crawl modules.
+
+The key is sent only as an `APIKEY` header through a curl config read from
+stdin, so it never shows up in the process list. API quotas are small, so the
+module first checks the monthly usage. If fewer requests remain than its worst
+case, it skips the run. Every lookup is also capped:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SF_ST_MAX_HOSTS` | `5` | Hosts whose DNS history is pulled (apex first); `0` disables |
+| `SF_ST_MAX_PAGES` | `2` | Pages fetched per paginated request |
+| `SF_ST_MAX_IPS` | `5` | Current IPs sent to reverse IP; `0` disables |
+| `SF_ST_ASSOCIATED` | `1` | `0` disables the WHOIS-associated lookup |
+| `SF_ST_MAX_CALLS` | `50` | Hard ceiling on API requests per run |
+| `SF_ST_DELAY` | `1` | Seconds between requests |
+| `SF_ST_RETRIES` / `SF_ST_BACKOFF` | `2` / `10` | Retries and base back-off (seconds) after HTTP 429 |
+| `SF_ST_CDN_ORG_REGEX` | common CDN/WAF names | Org pattern flagged as `cdn_org` |
+
+HTTP 401 or a 429 that persists after the retries stops all SecurityTrails
+requests. Any other error stops only the feature that hit it (for example,
+reverse IP on a plan without it). Neither fails the run.
+
 ## 📖 Usage
 
 ### Basic Commands
@@ -330,7 +375,7 @@ Hub/Postman), and the `run_summary` artifact.
 **Skipped (network / infrastructure):** `subdomain_enum`, `resolver_refresh`,
 `subdomain_takeover`, `httpx_subdomain_probe`, `shodan_search`, `ip_discovery`,
 `smap_port_scan`, `cloud_recon`, `asn_discovery`, `asn_port_scan`, `asn_recon`,
-and `credential_intel` (OSINT).
+`securitytrails_recon`, and `credential_intel` (OSINT).
 
 Notes:
 - The target host is seeded into the live-host list (and as a WordPress-scan URL,
@@ -340,7 +385,8 @@ Notes:
 - `--app` composes with the other flags; combine with `--fresh` to re-run the
   app modules from scratch against the seeded target.
 - Output stays clean: the folders owned solely by the skipped modules (`asn`,
-  `cloud`, `shodan`, `scans`, `credentials`, `resolvers`, `subdomain_takeover`)
+  `cloud`, `shodan`, `scans`, `credentials`, `resolvers`, `securitytrails`,
+  `subdomain_takeover`)
   are **not created** in `--app` mode, so an app-scoped run no longer leaves a
   litter of empty infrastructure directories.
 
